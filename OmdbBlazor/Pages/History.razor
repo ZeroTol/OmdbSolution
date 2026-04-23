@@ -1,0 +1,72 @@
+﻿@page "/history"
+@using OmdbBlazor.Services
+@using OmdbShared.Models
+@inject ApiClient Api
+@inject NavigationManager Nav
+@inject SearchStateService SearchState
+
+<h2 class="mb-3">Search History</h2>
+
+@if (isLoading)
+{
+    <div class="d-flex align-items-center">
+        <div class="spinner-border text-light me-3" role="status"></div>
+        <span>Loading history...</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="alert alert-danger">@error</div>
+}
+else if (history is null || history.Count == 0)
+{
+    <p class="text-muted">History is empty.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var h in history)
+        {
+            <li class="list-group-item list-group-item-action"
+                style="cursor:pointer"
+                @onclick="() => OnHistoryClick(h.Query)">
+                
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <strong>@h.Query</strong>
+                        <span class="text-info ms-2">(@h.ResultsCount results)</span>
+                    </div>
+
+                    <small class="text-muted">
+                        @h.Timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                    </small>
+                </div>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<SearchHistoryEntry>? history;
+    private bool isLoading = true;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var (data, err) = await Api.GetHistoryAsync();
+
+        history = data;
+        error = err;
+        isLoading = false;
+    }
+
+    private async Task OnHistoryClick(string query)
+    {
+        var (results, err) = await Api.SearchAsync(query);
+
+        SearchState.LastQuery = query;
+        SearchState.LastResults = results;
+
+        Nav.NavigateTo("/");
+    }
+}

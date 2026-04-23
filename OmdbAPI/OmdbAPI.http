@@ -1,0 +1,6 @@
+@OmdbAPI_HostAddress = http://localhost:5099
+
+GET {{OmdbAPI_HostAddress}}/api/Movies
+Accept: application/json
+
+###

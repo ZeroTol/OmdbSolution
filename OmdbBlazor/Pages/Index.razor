@@ -1,0 +1,110 @@
+﻿@page "/"
+@using OmdbBlazor.Services
+@using OmdbShared.Models
+@inject ApiClient Api
+@inject SearchStateService SearchState
+
+<h2 class="mb-3">Movie Search</h2>
+
+<div class="card p-3 mb-4">
+    <div class="input-group">
+        <input @bind="query"
+               @bind:event="oninput"
+               class="form-control"
+               placeholder="Enter movie title..."
+               @onkeydown="HandleKey" />
+
+        <button class="btn btn-primary" @onclick="Search" disabled="@_isLoading">
+            @if (_isLoading)
+            {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            Search
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <div class="alert alert-danger mt-3">@_error</div>
+    }
+</div>
+
+@if (_isLoading && _movies is null)
+{
+    <div class="d-flex align-items-center">
+        <div class="spinner-border text-light me-3"></div>
+        <span>Loading results...</span>
+    </div>
+}
+else if (_movies is null)
+{
+    <p class="text-muted">Start typing to search for movies.</p>
+}
+else if (_movies.Count == 0)
+{
+    <p class="text-warning">No results found.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var m in _movies)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    @if (!string.IsNullOrWhiteSpace(m.Poster) && m.Poster != "N/A")
+                    {
+                        <img src="@m.Poster" class="card-img-top" alt="@m.Title" />
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@m.Title (@m.Year)</h5>
+                        <a class="btn btn-outline-light mt-auto" href="/details/@m.ImdbId">
+                            Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private string query = "";
+    private List<MovieSearchResult>? _movies;
+    private bool _isLoading;
+    private string? _error;
+
+    protected override void OnInitialized()
+    {
+        // Restore previous search state
+        if (SearchState.LastResults is not null)
+        {
+            _movies = SearchState.LastResults;
+            query = SearchState.LastQuery ?? "";
+        }
+    }
+
+    private async Task HandleKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Search();
+        }
+    }
+
+    private async Task Search()
+    {
+        _error = null;
+        _isLoading = true;
+        _movies = null;
+
+        var (data, err) = await Api.SearchAsync(query);
+
+        _movies = data;
+        _error = err;
+        _isLoading = false;
+
+        // Save state
+        SearchState.LastQuery = query;
+        SearchState.LastResults = _movies;
+    }
+}

@@ -1,0 +1,29 @@
+body {
+    background-color: #0b0c10;
+    color: #f8f9fa;
+}
+
+a {
+    text-decoration: none;
+}
+
+.navbar-brand {
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+.card {
+    background-color: #15171e;
+    border: 1px solid #2b2f3a;
+}
+
+.list-group-item {
+    background-color: #15171e;
+    border-color: #2b2f3a;
+    color: #f8f9fa;
+}
+
+.spinner-border {
+    width: 2rem;
+    height: 2rem;
+}

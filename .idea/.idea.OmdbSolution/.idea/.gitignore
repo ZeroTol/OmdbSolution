@@ -1,0 +1,56 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+# Rider ignored files
+/.idea.OmdbSolution.iml
+/projectSettingsUpdater.xml
+/modules.xml
+/contentModel.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+# Ignored default folder with query files
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+
+# Editor-based HTTP Client requests
+/httpRequests/
+
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+
+# Ignored default folder with query files
+/queries/
+
+# ============================
+# .NET build artifacts
+# ============================
+# Ignore all bin/ and obj/ folders in all projects
+**/bin/
+**/obj/
+
+# ASP.NET Core published output
+**/publish/
+**/Release/
+**/Debug/
+
+# ============================
+# User-specific files
+# ============================
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+
+# ============================
+# Logs
+# ============================
+*.log
+
+# ============================
+# System files
+# ============================
+.DS_Store
+Thumbs.db
