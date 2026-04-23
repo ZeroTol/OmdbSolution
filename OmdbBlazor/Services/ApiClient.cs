@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Net.Http;
 using System.Net.Http.Json;
-using System.Threading.Tasks;
 using OmdbShared.Models;
 
 namespace OmdbBlazor.Services;
@@ -26,6 +22,14 @@ public class ApiClient
 
             return (result ?? new List<MovieSearchResult>(), null);
         }
+        catch (HttpRequestException ex) when (ex.InnerException is TimeoutException)
+        {
+            return (new List<MovieSearchResult>(), "Search timed out. Please check your connection and try again.");
+        }
+        catch (TaskCanceledException)
+        {
+            return (new List<MovieSearchResult>(), "Search request timed out. Please check your connection and try again.");
+        }
         catch (Exception ex)
         {
             return (new List<MovieSearchResult>(), $"Search error: {ex.Message}");
@@ -42,6 +46,14 @@ public class ApiClient
 
             return (result, result is null ? "Title not found." : null);
         }
+        catch (HttpRequestException ex) when (ex.InnerException is TimeoutException)
+        {
+            return (null, "Loading details timed out. Please check your connection and try again.");
+        }
+        catch (TaskCanceledException)
+        {
+            return (null, "Request timed out. Please check your connection and try again.");
+        }
         catch (Exception ex)
         {
             return (null, $"Loading error: {ex.Message}");
@@ -57,6 +69,14 @@ public class ApiClient
             );
 
             return (result ?? new List<SearchHistoryEntry>(), null);
+        }
+        catch (HttpRequestException ex) when (ex.InnerException is TimeoutException)
+        {
+            return (new List<SearchHistoryEntry>(), "Loading history timed out. Please check your connection and try again.");
+        }
+        catch (TaskCanceledException)
+        {
+            return (new List<SearchHistoryEntry>(), "Request timed out. Please check your connection and try again.");
         }
         catch (Exception ex)
         {

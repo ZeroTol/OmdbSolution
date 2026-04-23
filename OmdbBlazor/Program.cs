@@ -1,8 +1,5 @@
-using System;
-using System.Net.Http;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using Microsoft.Extensions.DependencyInjection;
 using OmdbBlazor;
 using OmdbBlazor.Services;
 
@@ -13,7 +10,8 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddScoped(sp => new HttpClient
 {
-    BaseAddress = new Uri("https://localhost:7074/")
+    BaseAddress = new Uri("https://localhost:7074/"),
+    Timeout = TimeSpan.FromSeconds(10)
 });
 
 builder.Services.AddScoped<ApiClient>();

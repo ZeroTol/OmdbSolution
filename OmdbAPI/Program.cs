@@ -1,11 +1,5 @@
-using System;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using OmdbAPI.Data;
-using OmdbAPI.Services;
 using OmdbAPI.Services.History;
 using OmdbAPI.Services.Omdb;
 
@@ -33,6 +27,7 @@ builder.Services.AddHttpClient("omdb", (sp, client) =>
                   ?? throw new InvalidOperationException("OMDb ApiUrl is missing in configuration.");
 
     client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(15);
 });
 
 // EF Core + SQLite
